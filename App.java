@@ -1,4 +1,4 @@
-
+package com.exemplopilha;
 
 import java.util.Scanner;
 
@@ -8,17 +8,19 @@ public class App {
         Calculadora calculadora = new Calculadora();
 
         System.out.println("### Calculadora de Notação Polonesa ###");
-        System.out.println("Instruções: Separe todos os números e operadores com espaços.");
-        System.out.println("Exemplo de entrada Infixa: ( 10 + 2 ) * 5");
+        System.out.println("Instruções: Separe todos os números, operadores e parênteses com espaços.");
+        System.out.println("Exemplo Infixa...: ( 10 + 2 ) * 5");
+        System.out.println("Exemplo Pós-fixa.: 10 2 + 5 *");
+        System.out.println("Exemplo Pré-fixa.: * + 10 2 5");
         System.out.println("----------------------------------------------");
 
         System.out.print("Digite a expressão matemática: ");
         String expressao = scanner.nextLine();
 
         System.out.println("\nEm qual notação a expressão foi inserida?");
-        System.out.println("1 - Infixa (ex: 5 + 2)");
-        System.out.println("2 - Pós-fixa (ex: 5 2 +)");
-        System.out.println("3 - Pré-fixa (ex: + 5 2)");
+        System.out.println("1 - Infixa");
+        System.out.println("2 - Pós-fixa");
+        System.out.println("3 - Pré-fixa");
         System.out.print("Escolha uma opção (1-3): ");
         int opcao = scanner.nextInt();
 
@@ -34,9 +36,23 @@ public class App {
                     posfixa = calculadora.infixaParaPosfixa(infixa);
                     prefixa = calculadora.infixaParaPrefixa(infixa);
                     break;
-                // Os casos 2 e 3 (conversão de pós-fixa/pré-fixa para as outras)
-                // são mais complexos e foram omitidos para focar no requisito principal.
-                // O cálculo, no entanto, é feito a partir da pós-fixa.
+                
+                case 2: // Entrada é Pós-fixa
+                    posfixa = expressao;
+                    // Para obter os outros, primeiro convertemos para infixa
+                    infixa = calculadora.postfixToInfix(posfixa);
+                    // E a partir da infixa, geramos a pré-fixa
+                    prefixa = calculadora.infixaParaPrefixa(infixa);
+                    break;
+
+                case 3: // Entrada é Pré-fixa
+                    prefixa = expressao;
+                    // Para obter os outros, primeiro convertemos para infixa
+                    infixa = calculadora.prefixToInfix(prefixa);
+                    // E a partir da infixa, geramos a pós-fixa
+                    posfixa = calculadora.infixaParaPosfixa(infixa);
+                    break;
+
                 default:
                     System.out.println("Opção inválida. O programa será encerrado.");
                     scanner.close();
@@ -55,10 +71,9 @@ public class App {
 
         } catch (Exception e) {
             System.err.println("\nErro ao processar a expressão: " + e.getMessage());
-            System.err.println("Por favor, verifique se a expressão está formatada corretamente.");
+            System.err.println("Por favor, verifique se a expressão está formatada corretamente e com espaços.");
         } finally {
             scanner.close();
         }
     }
 }
-

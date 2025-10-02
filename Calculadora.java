@@ -1,4 +1,4 @@
-
+package com.exemplopilha;
 
 import java.util.Stack;
 
@@ -10,7 +10,6 @@ public class Calculadora {
 
     /**
      * Define a precedência dos operadores matemáticos.
-     * Operadores com maior valor têm maior precedência.
      */
     private int getPrecedencia(char op) {
         switch (op) {
@@ -25,18 +24,14 @@ public class Calculadora {
     }
 
     /**
-     * Converte uma expressão da notação Infixa para a Pós-fixa (Notação Polonesa Reversa).
-     * Utiliza o algoritmo Shunting-yard.
-     *
-     * @param expressaoInfixa A expressão em formato infixo.
-     * @return A expressão convertida para o formato pós-fixo.
+     * Converte uma expressão da notação Infixa para a Pós-fixa.
      */
     public String infixaParaPosfixa(String expressaoInfixa) {
         StringBuilder resultado = new StringBuilder();
         Stack<Character> pilha = new Stack<>();
 
         for (String token : expressaoInfixa.split("\\s+")) {
-            if (token.matches("-?\\d+(\\.\\d+)?")) { // Verifica se é um número (operando)
+            if (token.matches("-?\\d+(\\.\\d+)?")) {
                 resultado.append(token).append(" ");
             } else if (token.equals("(")) {
                 pilha.push('(');
@@ -44,8 +39,8 @@ public class Calculadora {
                 while (!pilha.isEmpty() && pilha.peek() != '(') {
                     resultado.append(pilha.pop()).append(" ");
                 }
-                pilha.pop(); // Remove o '(' da pilha
-            } else { // É um operador
+                pilha.pop();
+            } else {
                 char op = token.charAt(0);
                 while (!pilha.isEmpty() && getPrecedencia(op) <= getPrecedencia(pilha.peek())) {
                     resultado.append(pilha.pop()).append(" ");
@@ -63,13 +58,8 @@ public class Calculadora {
     
     /**
      * Converte uma expressão da notação Infixa para a Pré-fixa.
-     * O método inverte a expressão, converte para pós-fixa e inverte o resultado.
-     *
-     * @param expressaoInfixa A expressão em formato infixo.
-     * @return A expressão convertida para o formato pré-fixo.
      */
     public String infixaParaPrefixa(String expressaoInfixa) {
-        // 1. Inverte a expressão
         StringBuilder expressaoInvertida = new StringBuilder();
         String[] tokens = expressaoInfixa.split("\\s+");
         for (int i = tokens.length - 1; i >= 0; i--) {
@@ -83,10 +73,8 @@ public class Calculadora {
             }
         }
 
-        // 2. Converte a "nova" expressão infixa para pós-fixa
         String posfixaInvertida = infixaParaPosfixa(expressaoInvertida.toString().trim());
 
-        // 3. Inverte o resultado da pós-fixa para obter a pré-fixa
         StringBuilder prefixaFinal = new StringBuilder();
         String[] tokensPosfixos = posfixaInvertida.split("\\s+");
         for (int i = tokensPosfixos.length - 1; i >= 0; i--) {
@@ -97,20 +85,58 @@ public class Calculadora {
     }
 
     /**
+     * NOVO: Converte uma expressão Pós-fixa para Infixa.
+     */
+    public String postfixToInfix(String expressaoPosfixa) {
+        Stack<String> pilha = new Stack<>();
+        String[] tokens = expressaoPosfixa.split("\\s+");
+
+        for (String token : tokens) {
+            if (token.matches("-?\\d+(\\.\\d+)?")) { // Se for número
+                pilha.push(token);
+            } else { // Se for operador
+                String val2 = pilha.pop();
+                String val1 = pilha.pop();
+                String subExpressao = "( " + val1 + " " + token + " " + val2 + " )";
+                pilha.push(subExpressao);
+            }
+        }
+        return pilha.pop();
+    }
+
+    /**
+     * NOVO: Converte uma expressão Pré-fixa para Infixa.
+     */
+    public String prefixToInfix(String expressaoPrefixa) {
+        Stack<String> pilha = new Stack<>();
+        String[] tokens = expressaoPrefixa.split("\\s+");
+
+        // Lê a expressão de trás para frente
+        for (int i = tokens.length - 1; i >= 0; i--) {
+            String token = tokens[i];
+            if (token.matches("-?\\d+(\\.\\d+)?")) { // Se for número
+                pilha.push(token);
+            } else { // Se for operador
+                String val1 = pilha.pop();
+                String val2 = pilha.pop();
+                String subExpressao = "( " + val1 + " " + token + " " + val2 + " )";
+                pilha.push(subExpressao);
+            }
+        }
+        return pilha.pop();
+    }
+
+    /**
      * Calcula o resultado de uma expressão em Pós-fixa.
-     * Utiliza uma pilha para armazenar os operandos.
-     *
-     * @param expressaoPosfixa A expressão no formato pós-fixo.
-     * @return O resultado numérico do cálculo.
      */
     public double calcularPosfixa(String expressaoPosfixa) {
         Stack<Double> pilha = new Stack<>();
         String[] tokens = expressaoPosfixa.split("\\s+");
 
         for (String token : tokens) {
-            if (token.matches("-?\\d+(\\.\\d+)?")) { // Se for número
+            if (token.matches("-?\\d+(\\.\\d+)?")) {
                 pilha.push(Double.parseDouble(token));
-            } else { // Se for operador
+            } else {
                 double val2 = pilha.pop();
                 double val1 = pilha.pop();
 
